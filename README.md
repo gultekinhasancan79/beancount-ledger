@@ -2,25 +2,39 @@
 
 [![CI](https://github.com/gultekinhasancan79/beancount-ledger/actions/workflows/ci.yml/badge.svg)](https://github.com/gultekinhasancan79/beancount-ledger/actions/workflows/ci.yml) [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![Python 3.11–3.13](https://img.shields.io/badge/python-3.11%E2%80%933.13-blue.svg)](pyproject.toml)
 
-> **Status.** This repository is active again as of 23 September 2026; it was archived as a reference
-> snapshot from 15 to 23 September 2026. The published evidence records and the release attestation are unchanged.
-
 **An environment for evaluating AI agents on bookkeeping and cash application, with inspectable, deterministic scoring.**
 
-Agents read accounting evidence, repair a Beancount ledger, and, for cash-application tasks, deliver a register of payments and invoice balances. The evaluator checks the work against the task's accounting facts and reports the criteria behind the reward.
+An agent gets one month of a small made-up company's books: a ledger in [Beancount](https://github.com/beancount/beancount), a plain-text accounting format, with the bank statement and the bookkeeping policy. In most of the authored tasks two or three errors have been planted in the ledger, and the agent has to find and repair them. In cash-application tasks it also writes a register that says which invoices each customer payment and credit note settled. Code compares the work with the task's accounting facts and reports the criteria behind the reward. No model judges the answer.
 
-[Try the scorer](#quickstart) · [What gets checked](#what-gets-checked) · [Evaluation evidence](#evaluation-evidence) · [Technical reference](docs/REFERENCE.md)
+- **Input and output:** eight or eleven files, six or seven tools, 25 turns; the agent delivers a corrected ledger and, in cash-application tasks, a register. [Details](#what-the-agent-gets-and-delivers)
+- **Scoring:** a ledger score from 0 to 1; in cash-application tasks it is multiplied by a register score from 0 to 1. [Details](#what-gets-checked)
+- **Try it:** five commands, no API key and no model call. [Quickstart](#quickstart)
+- **What is not shown or does not work yet:** [Known limits](#known-limits)
 
-![Accounting evidence leads to a ledger and payment register, evaluated through ledger criteria, application criteria, and a completion check.](docs/assets/scoring-overview.svg)
+[Evaluation evidence](#evaluation-evidence) · [Technical reference](docs/REFERENCE.md) · [Evaluation pack](docs/evaluation_pack/PACK.md) · [Environments Hub listing](https://app.primeintellect.ai/dashboard/environments/cangultekn/beancount-ledger)
+
+## What the agent gets and delivers
+
+| | Bookkeeping tasks | Cash-application tasks |
+|---|---|---|
+| Files | `ledger.beancount`, `bank_statement.csv`, `accounts.csv`, `customers.csv`, `vendors.csv`, `archive_prior_period.csv`, `policy.md`, `manifest.md` | The same eight, plus `open_items.csv`, `remittance_advice.csv` and `credit_notes.csv` |
+| Tools | `list_files`, `read_file`, `grep`, `run_beancount`, `write_ledger`, `submit` | The same six, plus `write_cash_application` |
+| Deliverable | The corrected ledger | The corrected ledger and `cash_application.json` |
+
+An episode has 25 turns and a ceiling of 40,000 completion tokens, hidden reasoning included. Tool calls made on turn 25 are not executed. If the episode ends before the agent submits (turns or tokens used up, or three turns in a row without a tool call), the last stored ledger and register are scored. If the last stored ledger does not load, the score is 0, even if an earlier one was good.
 
 ## What gets checked
 
-| Deliverable | Scoring criteria | Additional checks |
+| Deliverable | Score | What lowers it |
 |---|---|---|
-| Beancount ledger | Target balances reached; planted errors resolved | Preservation of existing records, damage to other accounts, fabricated or merged entries, undocumented repairs, and accounts outside the chart |
-| Cash-application register | Receipt applications, closing invoice rows, and credit-note applications | Receipt conservation, closing receivables, write-offs, schema validity, and internal accounting identities |
+| Beancount ledger | 0.70 × share of target balances reached + 0.30 × share of planted errors resolved | Wrong balances in other accounts; repairs with the wrong payee |
+| Cash-application register | 0.50 × share of receipts recorded exactly + 0.30 × share of closing invoice rows recorded exactly + 0.20 × share of credit notes applied exactly | Invented documents; receipts, receivables or write-offs that do not add up |
 
-The ledger and application components are evaluated separately. Cash-application reward is **ledger score × application score**, with completion requiring a complete ledger and an exact, delivered register without application penalties. Ledger-only tasks use the ledger score. [Scoring contracts and formulas](docs/REFERENCE.md).
+The ledger score is 0 if the agent changes or removes a record it should have kept, adds an entry the task does not call for, merges two repairs into one entry, or uses an account outside the chart. A repair with the wrong amount, account or date counts as an entry the task does not call for, so it can cost more than leaving that error alone. A ledger that is missing, does not load or does not balance also scores 0, and so does a missing or invalid register.
+
+In bookkeeping tasks the reward is the ledger score. In cash-application tasks it is **ledger score × register score**. A task counts as complete only when every deliverable is exactly right.
+
+The formulas are in the code: [ledger](beancount_ledger/candidate/committed.py), [register](beancount_ledger/candidate/application.py), [combined reward](beancount_ledger/candidate/composite.py).
 
 ## Quickstart
 
@@ -36,83 +50,106 @@ uv pip install -e .
 uv run --no-sync python examples/scoring_walkthrough.py
 ```
 
-The walkthrough executes the production scorers on the reference ledger and a register reconstructed from the task's public evidence. It prints the scoring components, findings, accounting ties, and completion result, then verifies the result digests. **No API key or model call is needed.** Installing dependencies requires network access.
+The walkthrough runs the real scorers on the reference ledger and on a register rebuilt from the task's public files. It prints the scoring components, findings, accounting ties and completion result. **No API key or model call is needed.** Installing dependencies requires network access.
 
-This is a reference-solution walkthrough, not an agent rollout or a model-performance result. [Example output and explanation](docs/DEMO.md).
+This is a reference solution, not an agent run or a model result. [Example output and explanation](docs/DEMO.md).
 
-To select another authored cash-application task or inspect structured output:
+To select another authored cash-application task or see structured output:
 
 ```bash
 uv run --no-sync python examples/scoring_walkthrough.py --task cash_application_001 --json
 ```
 
-### Evaluate your model or review episodes
+### Evaluate your model
 
-From the installed checkout, configure your provider's API key in an environment variable and use the pinned `vf-eval` CLI. [Model-run command and recorded examples](docs/REFERENCE.md#sample-vf-eval-runs-raw-transcripts-included).
+Put your provider's API key in an environment variable, then run one episode on the default task, `bank_recon_001`, with `vf-eval`, the command-line tool of the verifiers library:
 
-For the local desktop app:
+```bash
+uv run --no-sync vf-eval beancount-ledger -m <model> --api-base-url <url> --api-key-var <KEY_VAR> -n 1 -r 1 --max-tokens 8000 --save-results
+```
+
+Add `--env-args '{"task_id": "cash_application_001"}'` to choose another task. Model runs use your provider account. [Recorded examples](docs/REFERENCE.md#sample-vf-eval-runs-raw-transcripts-included).
+
+The authored tasks need no secret. Generated tasks need a secret key of your own and a signed manifest, a list of the tasks that passed the checks; any other generated task is refused. The [evaluation pack](docs/evaluation_pack/PACK.md) has the steps for generated cash-application tasks. For generated bank reconciliation there is no step-by-step guide; the [technical reference](docs/REFERENCE.md#hand-authored-workflow-tasks) names the key and the script.
+
+### Watch episodes in a window
+
+The desktop app shows saved runs and runs new ones. With `--demo` it starts a scripted local agent, so no key is needed.
 
 ```bash
 uv pip install -e ".[app]"
-uv run --no-sync python tests/replay_webview.py
+uv run --no-sync python tests/replay_webview.py --demo
 ```
 
-Live model runs use your provider account. Authored tasks need no evaluator secret; generated worlds require the [operator setup](docs/REFERENCE.md).
+### Version and compatibility
 
-**Version and compatibility:** this README describes source **0.3.0.post1**: the 0.3.0 package code, unchanged, with this README. It uses `verifiers==0.3.1` and its legacy **v0** workflow. It does not implement v1, and publishing it does not imply v1 support. It is published on the Environments Hub as `cangultekn/beancount-ledger`, version **0.3.0.post1**, public, on the legacy v0 runtime. The owner deleted the earlier Hub versions 0.1.0, 0.2.0 and 0.3.0 in September 2026, and they can no longer be installed from the Hub. [Compatibility details](docs/REFERENCE.md#compatibility).
+The source here is version **0.3.0.post1**, which has the same package code as 0.3.0. The same version is public on the Environments Hub as [`cangultekn/beancount-ledger`](https://app.primeintellect.ai/dashboard/environments/cangultekn/beancount-ledger); the Hub copy carries an earlier README. The package pins `verifiers==0.3.1` and uses its legacy **v0** workflow. It does not support v1. [Compatibility details](docs/REFERENCE.md#compatibility).
 
 ## Environment coverage
 
-| Task set | Current source coverage |
+| Task set | What is in it |
 |---|---|
-| Bookkeeping workflows | 91 task IDs across ten company-months |
-| Clean-month assurance | Four task IDs |
-| Cash application, authored | Eleven variants across four company-months |
-| Cash application, generated | A released development population: 96 keyed parent groups, 192 variants, in three mechanism strata |
-| Keyed bank reconciliation | Separate generated population with evaluator-controlled manifests |
+| Bookkeeping workflows | 91 tasks across ten company-months |
+| Clean-month checks | Four tasks on two of the same company-months: two with nothing to fix, two with a single error |
+| Cash application, authored | Eleven variants across four other company-months |
+| Cash application, generated | 96 groups of two variants each, released for development use |
+| Bank reconciliation, generated | 1,400 tasks checked under the author's key: 1,000 train, 200 eval, 200 hard |
 
-The **106 authored task IDs** are public demonstrations and tests. Workflow variants share company facts, so they must be split and aggregated by world. They are not 106 independent held-out samples.
+The first three rows are the **106 authored tasks**. They are public demonstrations and tests, not 106 independent held-out samples: tasks built on the same company share its facts. Split and average by company, never by task.
 
-Workflows cover bank reconciliation, accounts payable, receivables, bank-feed categorization, expenses, payroll, sales tax, fixed assets, intercompany transfers, and month-end close. [Full task matrix and split rules](docs/REFERENCE.md#hand-authored-workflow-tasks).
+The workflows are bank reconciliation, accounts payable, receivables, bank-feed categorization, expenses, payroll, sales tax, fixed assets, intercompany transfers, and month-end close. [Full task matrix and split rules](docs/REFERENCE.md#hand-authored-workflow-tasks).
 
-### The generated cash-application population (new in 0.3.0)
+### The generated cash-application population
 
-0.3.0 distributes `cash-application-development-2` as a **released development population**. *Released* describes distribution: the generator, the population declaration and the admission battery ship in the wheel, and a package installed from that wheel can mint a declared group and serve both its variants. *Development* describes the population's experimental role, which it keeps: the frozen 60/20/20 split assignment is unchanged and **the evaluation split is not opened**.
+The package includes a generator for cash-application tasks and one released set of them, `cash-application-development-2`. It has 96 groups of two variants, 32 groups for each of three questions:
 
-- **96 predeclared parent groups**, 32 per mechanism stratum (fallback continuation, credit residue, advice residue), two variants each that differ in exactly one authored fact, all in the `development` split.
-- **The admission rule was corrected before this population was drawn.** A credit note is bounded by the original sale it names, never by the invoice's unpaid opening balance. The correction is versioned (gate implementation 2, family preflight contract 2), and the population selected under the old rule is retired and preserved unaltered as history.
-- **Census, validation, serving.** 96 admitted groups, 0 exhausted, 98 retained attempts, 0 accounting-gate refusals; 192/192 variants pass all seven offline validation gates through the shipped `candidate/1`, `application/1` and `composite/1`; 192/192 signed records serve through the real `load_environment` — [population record](reviews/cash_application_development_population_2026-09-13_replacement.md).
-- **Measured from the distributed artifact.** A 0.3.0 wheel installed into a clean throwaway environment, with the repository absent from `sys.path`, mints one group per stratum and serves all six variants at reward 1.0, and the eleven authored cash tasks plus a legacy control score twelve of twelve — [installable serving check](reviews/installable_serving_check_2026-09-14/).
+- Does a payment that came without a remittance advice exceed the invoices named in its bank reference?
+- Is a credit note larger than the customer's open invoices can absorb?
+- Does a remittance advice leave part of the payment unassigned?
 
-What this deliverable claims, stated exactly:
+The two variants in a group differ in exactly one authored fact: in one the answer is yes, in the other it is no.
+
+*Released* means that an installed package can generate and serve these tasks under your own key. *Development* means that they are not a held-out test: **this generator's evaluation split has not been opened**.
+
+Without calling a model, all 192 variants passed seven validation checks and were served through the real entry point. [Population record](reviews/cash_application_development_population_2026-09-13_replacement.md) · [installed-package check](reviews/installable_serving_check_2026-09-14/) · [technical details](docs/REFERENCE.md#the-generated-cash-application-population).
+
+What this generator claims, stated exactly:
 
 > A versioned, keyed cash-application generator with a frozen development population, deterministic accounting checks, golden-artifact validation and signed-manifest serving under the recorded repository runtime. No model performance, difficulty, training benefit or generalization beyond the development templates has been established.
 
-Generated cash-application selectors are evaluator-side and need the evaluator secret and a signed family manifest. The wheel ships no goldens, no census and no provenance for generated worlds. HMAC-keyed generation protects the private generation identity against reconstruction from enumerable selectors; it does not prevent solving the accounting from the public evidence, and the family's public fold intentionally reconstructs the application register from those files.
+The key protects how a task was generated. It does not hide the accounting: the package contains the code that rebuilds a task's register from its public files.
 
 ## Evaluation evidence
 
-- **[Fixed-panel study](reviews/arms_confirm1v4.md):** four Mistral models (three open-weight) × six generated bank-reconciliation tasks × three episode-contract arms × two replicates. Of 144 scheduled cells, 143 ran and 138 were valid. The report records the measured source revision, results, missing cells, and limitations.
-- **[Cash-application screens](reviews/README.md):** three small, zero-cost screens on the authored variants and one on the generated population, each one requested model ID and one attempt per cell. The generated-population screen is **incomplete**: nine scored cells, one lost to a provider quota refusal, two unattempted, against twelve planned; seven complete successes and two application-only partials whose only defect was in-period invoices omitted from the closing register — [record](reviews/cash_application_generated_screen_2026-09-13.md). Missing outcomes are left missing, never inferred.
-- **[Cold adjudication](reviews/cash_application_adjudication_2026-09-10.md):** two models of different lineages, neither a screen's subject, each shown only the public files, reconstructed the specified applications on five authored cases.
-- **[Evidence index](reviews/README.md):** dated screens, scorer audits, exploit tests, and release provenance. Each historical result belongs to its recorded task and instrument version.
-- **[Tests](tests/):** reference acceptance, adversarial cases, scorer behavior, and reproducibility checks, exercised by CI.
+Each result belongs to the task and scorer version it was measured on. Model names are the names requested from the provider. Missing outcomes are left missing.
 
-The fixed-panel study is separate from the 106 authored tasks and the local walkthrough. **No RL policy was trained in that study.** The cash-application screens do not establish population failure rates, difficulty or training utility; the accounting of the three newest company-months carries a dated AI accounting-plausibility review, not a practising accountant's sign-off, and practitioner validation remains outstanding.
+- **[Fixed-panel study](reviews/arms_confirm1v4.md):** four requested Mistral model names on six generated bank-reconciliation tasks, under three settings (tokens allowed per turn, and whether earlier reasoning is sent back to the model) and with two repeats. Of 144 planned episodes, 143 ran and 138 were valid. Fully correct ledgers, over all settings: `devstral-2512` 26 of 35, `mistral-medium-2508` 21 of 33, `ministral-14b-2512` 2 of 34, `ministral-8b-2512` 1 of 36. The first two may be one served model; see [Known limits](#known-limits).
+- **Bank-reconciliation screens:** on [paired variants of authored company-months](reviews/wa1b_screen_2026-09-08.md), four models scored 1.0 in all 16 episodes. On [ten authored tasks](reviews/qwen_authored_calibration_2026-09-08.md), `qwen3.5-27b` scored 1.0 in seven episodes and lost three to a quota; `qwen3-30b-a3b-instruct-2507` averaged 0.18 over ten, with no full success; `qwen3-8b` had one 1.0 and three zeros, and lost six episodes to provider or client errors.
+- **Cash-application screens:** two on the authored variants ([three episodes](reviews/cash_application_screen_2026-09-10.md), [six episodes](reviews/cash_application_six_variant_screen_2026-09-11.md)) and [one on the generated population](reviews/cash_application_generated_screen_2026-09-13.md). Each used one model and one attempt per task. On the authored variants, eight of nine planned episodes were scored: six full successes and two partial scores. The generated screen is **incomplete**: of twelve planned episodes, nine were scored, one was lost to a provider quota and two were never started. Seven were full successes. The other two had a correct ledger but left invoices raised that month out of the register.
+- **[Cold adjudication](reviews/cash_application_adjudication_2026-09-10.md):** two models answered five authored cases from the public files and an answer format. Neither had been used in the authored cash-application screens; a dated version of one of them was later the model in the generated screen. Seven of their ten answers matched the reference exactly. The other three only listed an extra zero-amount line, which the scorer ignores.
+- **[Sample transcripts](outputs/evals/):** four `vf-eval` episodes of one model on `bank_recon_001`, all scored 1.0.
+- **[Evidence index](reviews/README.md) and [release attestation](reviews/RELEASE_ATTESTATION.md):** dated records, scorer audits and release provenance.
+
+## Known limits
+
+- **No training result.** The published records contain no model trained on this environment. They do not show a training benefit, a failure rate or a difficulty level.
+- **The authored tasks are public, and some models already solve them.** Use them to try the environment, not to rank strong models.
+- **The generated cash-application tasks come from three templates.** The 96 groups are not 96 independent examples.
+- **No practising accountant's sign-off is recorded for any task.** The three newest company-months had an AI plausibility review only, and that review is not published here. The register's scoring weights are engineering choices, not accountant-approved.
+- **The fixed-panel study may cover three models, not four.** Almost every response to a `devstral-2512` request, and every response to a `mistral-medium-2508` request, came back under the name `mistral-medium-3-5`. Do not read those two rows as a comparison of two models.
+- **The fixed-panel study used earlier versions:** bank generator 8 and episode contract 2 (the versioned rules of an episode). For bank tasks the current ones are 9 and 4, so the same task selectors now name different tasks. The commit it ran on is no longer in this repository, because the history was rewritten on 4 September 2026.
+- **The evaluation pack's self-check passes only on Python 3.12, and only from a copy outside a checkout.** [Known issue](docs/evaluation_pack/PACK.md#setup).
+- **No verifiers v1 support.**
 
 ## Engineering details
 
 - **Reproducibility:** pinned dependencies, versioned episode contracts, and recorded result digests.
-- **Adversarial checks:** hand-written attacks, generated constructions, an independent exploit oracle, and rotating nightly sweeps.
-- **Generation boundary:** HMAC-keyed generation identity; each task remains solvable from its public accounting evidence.
-- **Package boundary:** evidence archives, test fixtures, and the local walkthrough stay in the repository rather than the Hub package.
-
-[Technical reference](docs/REFERENCE.md) · [Release attestation](reviews/RELEASE_ATTESTATION.md)
+- **Adversarial checks:** hand-written attacks with fixed expected outcomes, and generated attacks checked against a separate reward calculation that shares only the parser and the payee rule with the scorer. CI runs a fast set. The larger sweeps over generated worlds are separate scripts that CI does not run.
+- **Tests:** [39 suites](tests/run_all.py), run by CI on Linux (Python 3.11, 3.12 and 3.13) and Windows (3.12).
+- **Package contents:** the wheel ships `beancount_ledger/` only. Tests, evidence records and the walkthrough stay in this repository.
 
 ## Try it and report what you find
 
-If you evaluate accounting agents or build task graders, start with the local walkthrough. Useful feedback includes an unclear input, a scorer disagreement, or a reproducible model failure. [Open an issue](https://github.com/gultekinhasancan79/beancount-ledger/issues) with the task ID, source commit, reproduction steps, and expected versus actual result.
-
-[Contribution guide](CONTRIBUTING.md) · [Report a bug or give evaluation feedback](https://github.com/gultekinhasancan79/beancount-ledger/issues/new/choose)
+If you evaluate accounting agents or build task graders, start with the local walkthrough. Useful feedback includes an unclear input, a scorer disagreement, or a reproducible model failure. [Open an issue](https://github.com/gultekinhasancan79/beancount-ledger/issues/new/choose) with the task ID, source commit, reproduction steps, and expected versus actual result. [Contribution guide](CONTRIBUTING.md).
 
 Built by [Hasancan Gültekin](https://github.com/gultekinhasancan79) on [Prime Intellect's verifiers](https://github.com/PrimeIntellect-ai/verifiers). [Email](mailto:gultekinhasancan79@gmail.com) · [LinkedIn](https://linkedin.com/in/can79).
