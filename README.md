@@ -1,14 +1,49 @@
 # beancount-ledger
 
+**Can an AI agent keep the books? One changed sentence can turn the right answer. Code scores what the agent does.**
+
+<p>
+<a href="https://gultekinhasancan79.github.io/beancount-ledger/">
+<picture>
+<source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/cafe-narrow-dark.svg">
+<source media="(max-width: 600px)" srcset="docs/assets/cafe-narrow-light.svg">
+<source media="(prefers-color-scheme: dark)" srcset="docs/assets/cafe-dark.svg">
+<img src="docs/assets/cafe-light.svg" width="100%" alt="A bookkeeping test for AI agents. One sentence changes, and the right answer changes with it. How much does the café owe the baker? Two bills of €72.00 are on the desk and the kitchen book says what arrived. First it says: No bread came, we served rolls from the corner shop. The café owes €72. One sentence changes: His daughter brought all 24 loaves by car at nine. Now it owes €144.">
+</picture>
+</a>
+</p>
+
+**[▶ Play the case](https://gultekinhasancan79.github.io/beancount-ledger/)** in your browser. It is a small example. In this repository the agent gets a whole month of papers and a ledger with planted errors:
+
+<p>
+<a href="beancount_ledger/graph/worlds/pennywhistle_2026_06.py">
+<picture>
+<source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/task-narrow-dark.svg">
+<source media="(max-width: 600px)" srcset="docs/assets/task-narrow-light.svg">
+<source media="(prefers-color-scheme: dark)" srcset="docs/assets/task-dark.svg">
+<img src="docs/assets/task-light.svg" width="100%" alt="The task cash_application_008. Files drawn by their length in lines: accounts.csv 12, archive_prior_period.csv 7, bank_statement.csv 8, credit_notes.csv 2, customers.csv 4, ledger.beancount 78, manifest.md 14, open_items.csv 7, policy.md 135, remittance_advice.csv 5, vendors.csv 3. The ledger says $5,400.00. The bank received $5,040.00. Check 6153 is in the ledger twice. The bank received it once.">
+</picture>
+</a>
+</p>
+
+<p>
+<a href="reviews/arms_confirm1v4.md">
+<picture>
+<source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/runs-narrow-dark.svg">
+<source media="(max-width: 600px)" srcset="docs/assets/runs-narrow-light.svg">
+<source media="(prefers-color-scheme: dark)" srcset="docs/assets/runs-dark.svg">
+<img src="docs/assets/runs-light.svg" width="100%" alt="Fully correct ledgers in the published study: devstral-2512 26 of 35, mistral-medium-2508 21 of 33, ministral-14b-2512 2 of 34, ministral-8b-2512 1 of 36. The first two names may have been one and the same model.">
+</picture>
+</a>
+</p>
+
 [![CI](https://github.com/gultekinhasancan79/beancount-ledger/actions/workflows/ci.yml/badge.svg)](https://github.com/gultekinhasancan79/beancount-ledger/actions/workflows/ci.yml) [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![Python 3.11–3.13](https://img.shields.io/badge/python-3.11%E2%80%933.13-blue.svg)](pyproject.toml)
 
-**An environment for evaluating AI agents on bookkeeping and cash application, with inspectable, deterministic scoring.**
+An agent gets one month of a small made-up company's books: a ledger in [Beancount](https://github.com/beancount/beancount), a plain-text accounting format, with the bank statement and the bookkeeping policy. In most of the authored tasks two or three errors have been planted in the ledger. In cash-application tasks, like the one drawn above, the agent also writes a register that says which invoices each customer payment and credit note settled. Code compares the work with the task's accounting facts and reports the criteria behind the reward. No model judges the answer.
 
-An agent gets one month of a small made-up company's books: a ledger in [Beancount](https://github.com/beancount/beancount), a plain-text accounting format, with the bank statement and the bookkeeping policy. In most of the authored tasks two or three errors have been planted in the ledger, and the agent has to find and repair them. In cash-application tasks it also writes a register that says which invoices each customer payment and credit note settled. Code compares the work with the task's accounting facts and reports the criteria behind the reward. No model judges the answer.
-
-- **Input and output:** eight or eleven files, six or seven tools, 25 turns; the agent delivers a corrected ledger and, in cash-application tasks, a register. [Details](#what-the-agent-gets-and-delivers)
+- **Try ten tasks:** the [sample pack](https://github.com/gultekinhasancan79/beancount-ledger/releases/tag/sample-pack-1), one zip with ten small tasks and their scorer.
+- **Try this repository:** five commands, no API key and no model call. [Quickstart](#quickstart)
 - **Scoring:** a ledger score from 0 to 1; in cash-application tasks it is multiplied by a register score from 0 to 1. [Details](#what-gets-checked)
-- **Try it:** five commands, no API key and no model call. [Quickstart](#quickstart)
 - **What is not shown or does not work yet:** [Known limits](#known-limits)
 
 [Evaluation evidence](#evaluation-evidence) · [Technical reference](docs/REFERENCE.md) · [Evaluation pack](docs/evaluation_pack/PACK.md) · [Environments Hub listing](https://app.primeintellect.ai/dashboard/environments/cangultekn/beancount-ledger)
@@ -123,7 +158,7 @@ The key protects how a task was generated. It does not hide the accounting: the 
 
 Each result belongs to the task and scorer version it was measured on. Model names are the names requested from the provider. Missing outcomes are left missing.
 
-- **[Fixed-panel study](reviews/arms_confirm1v4.md):** four requested Mistral model names on six generated bank-reconciliation tasks, under three settings (tokens allowed per turn, and whether earlier reasoning is sent back to the model) and with two repeats. Of 144 planned episodes, 143 ran and 138 were valid. Fully correct ledgers, over all settings: `devstral-2512` 26 of 35, `mistral-medium-2508` 21 of 33, `ministral-14b-2512` 2 of 34, `ministral-8b-2512` 1 of 36. The first two may be one served model; see [Known limits](#known-limits).
+- **[Fixed-panel study](reviews/arms_confirm1v4.md):** four requested Mistral model names on six generated bank-reconciliation tasks, under three settings (tokens allowed per turn, and whether earlier reasoning is sent back to the model) and with two repeats. Of 144 planned episodes, 143 ran and 138 were valid. The [squares at the top](#beancount-ledger) show the fully correct ledgers over all settings. The first two names may be one served model; see [Known limits](#known-limits).
 - **Bank-reconciliation screens:** on [paired variants of authored company-months](reviews/wa1b_screen_2026-09-08.md), four models scored 1.0 in all 16 episodes. On [ten authored tasks](reviews/qwen_authored_calibration_2026-09-08.md), `qwen3.5-27b` scored 1.0 in seven episodes and lost three to a quota; `qwen3-30b-a3b-instruct-2507` averaged 0.18 over ten, with no full success; `qwen3-8b` had one 1.0 and three zeros, and lost six episodes to provider or client errors.
 - **Cash-application screens:** two on the authored variants ([three episodes](reviews/cash_application_screen_2026-09-10.md), [six episodes](reviews/cash_application_six_variant_screen_2026-09-11.md)) and [one on the generated population](reviews/cash_application_generated_screen_2026-09-13.md). Each used one model and one attempt per task. On the authored variants, eight of nine planned episodes were scored: six full successes and two partial scores. The generated screen is **incomplete**: of twelve planned episodes, nine were scored, one was lost to a provider quota and two were never started. Seven were full successes. The other two had a correct ledger but left invoices raised that month out of the register.
 - **[Cold adjudication](reviews/cash_application_adjudication_2026-09-10.md):** two models answered five authored cases from the public files and an answer format. Neither had been used in the authored cash-application screens; a dated version of one of them was later the model in the generated screen. Seven of their ten answers matched the reference exactly. The other three only listed an extra zero-amount line, which the scorer ignores.
