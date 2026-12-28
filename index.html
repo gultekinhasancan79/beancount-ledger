@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookkeeping tests for AI agents, scored by code | beancount-ledger</title>
+<meta name="description" content="Solve a small café case, watch one sentence turn the answer, and see a full bookkeeping task for AI agents with the code that scores it.">
+<link rel="canonical" href="https://gultekinhasancan79.github.io/beancount-ledger/">
+<meta name="author" content="Hasancan Gültekin">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="beancount-ledger">
+<meta property="og:url" content="https://gultekinhasancan79.github.io/beancount-ledger/">
+<meta property="og:title" content="How much does the café owe the baker?">
+<meta property="og:description" content="Read the papers and decide. Then one sentence changes, and you decide again. Bookkeeping tests for AI agents, scored by code.">
+<meta property="og:image" content="https://gultekinhasancan79.github.io/beancount-ledger/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="How much does the café owe the baker? No bread came: 72 euros. The bread came by car: 144 euros.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23e5fb92'/%3E%3Cpath d='M7 9h18M7 15h18' stroke='%2317242b' stroke-width='2.5'/%3E%3Cpath d='M12 21h13M12 25h13' stroke='%23b23c18' stroke-width='2'/%3E%3C/svg%3E">
+<!-- Evaluation sample. Please do not use this file to train models. Marker: ANATOLIA-SAMPLE-5e75459d-31bb-40ad-9d6d-e1c859e4570d -->
+<style>
+:root{
+  --paper:#f5f4ef; --sheet:#fffefa; --ink:#17242b; --muted:#56636b; --line:#d8ddd8; --rule:#cfd8e4;
+  --blue:#3851e8; --blue-ink:#2538b4; --orange:#f66b45; --orange-ink:#b23c18; --lime:#e5fb92; --note-ink:#17242b;
+  --carbon:#e6eafd; --right:#1d6b3a; --tint:#c9d1fa; --tint2:#dfe4fc; --shadow:0 1px 0 rgba(23,36,43,.06),0 10px 24px -18px rgba(23,36,43,.55);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121a20; --sheet:#1b252d; --ink:#ecebe4; --muted:#a8b4bb; --line:#33414b; --rule:#2e3d4d;
+    --blue:#8b9bff; --blue-ink:#b4c0ff; --orange:#ff8a68; --orange-ink:#ffa184; --lime:#d7ee7f; --note-ink:#17242b;
+    --carbon:#202a52; --right:#7fd39b; --tint:#39478c; --tint2:#2a3566; --shadow:0 10px 24px -18px rgba(0,0,0,.9); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121a20; --sheet:#1b252d; --ink:#ecebe4; --muted:#a8b4bb; --line:#33414b; --rule:#2e3d4d;
+  --blue:#8b9bff; --blue-ink:#b4c0ff; --orange:#ff8a68; --orange-ink:#ffa184; --lime:#d7ee7f; --note-ink:#17242b;
+  --carbon:#202a52; --right:#7fd39b; --tint:#39478c; --tint2:#2a3566; --shadow:0 10px 24px -18px rgba(0,0,0,.9); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);overflow-wrap:break-word}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+a{color:var(--blue-ink)}
+h1,h2,h3{font-family:var(--serif);line-height:1.15;margin:0;font-weight:600}
+h1{font-size:clamp(1.75rem,5vw,2.8rem);letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(1.5rem,3.6vw,2.1rem);text-wrap:balance}
+h3{font-size:1.08rem}
+p{margin:.55em 0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+button,.button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:3px;border:1.5px solid var(--ink);background:var(--sheet);padding:8px 16px}
+.button{display:inline-flex;align-items:center;text-decoration:none}
+button:hover{background:var(--carbon)}
+.primary{background:var(--ink);color:var(--paper)}
+.primary:hover{background:var(--blue-ink);color:var(--paper)}
+button:disabled{cursor:default;opacity:.55}
+button:disabled:hover{background:var(--sheet)}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:8px;font-size:.85rem;color:var(--muted)}
+header.top b{color:var(--ink);font-size:.95rem}
+header.top button{border-color:var(--line);font-size:.85rem}
+section{padding:52px 0;border-top:1px solid var(--line)}
+.first{border-top:0;padding:4px 0 48px}
+.intro p{max-width:74ch;margin:.4em 0 0;color:var(--muted)}
+.lead{max-width:62ch;color:var(--muted)}
+
+/* papers */
+.paper{background:var(--sheet);border:1px solid var(--line);box-shadow:var(--shadow);padding:12px 14px;min-width:0;position:relative}
+.paper h3{font-size:.95rem;margin-bottom:6px}
+.paper p{margin:0}
+.total{display:inline-block;margin-top:6px;border-bottom:3px double currentColor;font-weight:700;font-size:.9rem}
+.note{background:var(--lime);color:var(--note-ink);border-color:transparent}
+.bill{font-family:var(--mono);font-size:.8rem;line-height:1.5;border-top:3px dashed var(--line)}
+.email{font-size:.93rem}
+.email h3{border-bottom:1px solid var(--line);padding-bottom:6px}
+.book{padding-left:34px;font-family:var(--serif);font-size:1.02rem}
+.book::before{content:"";position:absolute;left:22px;top:0;bottom:0;width:2px;background:var(--orange)}
+.book p{line-height:28px;background:repeating-linear-gradient(transparent 0 27px,var(--rule) 27px 28px)}
+.old{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--orange);text-decoration-thickness:2px}
+.new{color:var(--blue-ink);font-weight:600;text-decoration:none;background:var(--carbon);box-shadow:0 0 0 1.5px var(--orange);border-radius:2px;padding:0 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.book.carbon{background:var(--carbon)}
+.tag{display:inline-block;font:600 .75rem/1.4 var(--sans);letter-spacing:.02em;border:1px solid currentColor;border-radius:2px;padding:1px 6px;margin:0 0 6px;color:var(--blue-ink)}
+
+/* the case */
+.case{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);margin-top:18px}
+.desk{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.desk .note,.desk .email,.desk .book{grid-column:1/-1}
+.decide{background:var(--sheet);border:1.5px solid var(--ink);padding:16px;align-self:start}
+.decide .q{font-family:var(--serif);font-size:1.15rem;font-weight:600;margin:0 0 10px}
+.choices{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.choices button{font-family:var(--mono);font-weight:700;font-size:1.05rem;padding:8px 2px}
+.choices button.word{font-family:var(--sans);font-size:.9rem;line-height:1.2}
+.choices button[aria-pressed="true"]{background:var(--ink);color:var(--paper);opacity:1}
+.verdict{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.verdict:empty{display:none}
+.verdict .mark{font-family:var(--serif);font-size:1.5rem;font-weight:700}
+.verdict .mark b{font-family:var(--mono);border-bottom:4px double currentColor}
+.ok{color:var(--right)} .no{color:var(--orange-ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+/* the real task */
+.open{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+.files{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;align-items:end}
+.files li{min-width:0;font:.68rem/1.25 var(--mono);text-align:center}
+.files i{display:block;margin:0 auto 6px;width:74px;max-width:100%;border:1px solid var(--muted);background:repeating-linear-gradient(var(--sheet) 0 2px,var(--rule) 2px 3px);box-shadow:var(--shadow)}
+.files .lit i{border:2px solid var(--ink)} .files .lit{font-weight:700}
+.scene{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin-top:28px;align-items:start}
+.ledger{font:.8rem/1.55 var(--mono);padding:14px 14px 14px 30px}
+.ledger::before{content:"";position:absolute;left:18px;top:0;bottom:0;border-left:3px double var(--orange)}
+.ledger h3,.statement h3,.credit h3{font-size:1.02rem}
+.entry{margin:10px 0 0;padding:2px 4px}
+.entry .head{font-weight:600}
+.leg{display:flex;justify-content:space-between;gap:10px;padding-left:2ch}
+.leg span:last-child{white-space:nowrap}
+.ring{box-shadow:0 0 0 2px var(--orange);border-radius:2px;padding:0 4px;font-weight:700}
+.pin{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--orange-ink);color:var(--sheet);font:700 .8rem/1 var(--sans);margin-right:6px;vertical-align:middle}
+.entry.twice{box-shadow:0 0 0 2px var(--orange);border-radius:2px}
+.statement table{width:100%;border-collapse:collapse;font:.78rem/1.4 var(--mono)}
+.statement th,.statement td{text-align:left;vertical-align:top;padding:5px 6px 5px 0;border-top:1px solid var(--rule)}
+.statement th{font-weight:600;color:var(--muted);border-top:0}
+.statement .n,.statement td:first-child{white-space:nowrap}
+.statement .n{text-align:right}
+.statement td:first-child{padding-right:10px}
+.statement tr.hit td{background:var(--carbon)}
+.say{font-size:1rem;margin:0}
+.found{display:grid;gap:10px;align-content:start}
+.found button{justify-self:start}
+.lower{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);margin-top:30px;align-items:start}
+.credit dl{display:grid;grid-template-columns:auto auto;gap:2px 14px;margin:0;font:.82rem/1.6 var(--mono)}
+.credit dd{margin:0;text-align:right}
+.credit .sum{font-weight:700;font-size:.95rem}
+.score h3{margin-bottom:8px}
+.bars{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.bar{display:flex;gap:2px;margin:0;padding:0;list-style:none}
+.bar li{padding:8px 6px;font-size:.78rem;line-height:1.25;min-width:0;flex-basis:0}
+.bar b{display:block;font:700 1rem/1.3 var(--mono)}
+.bar li:nth-child(1){background:var(--tint)} .bar li:nth-child(2){background:var(--tint2)} .bar li:nth-child(3){background:var(--sheet);box-shadow:inset 0 0 0 1.5px var(--tint)}
+.bar-name{font-weight:600;font-size:.9rem;margin:0}
+.times{font:700 1.3rem/1 var(--mono);text-align:center}
+
+/* results */
+.study{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);align-items:start}
+.runs{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.runs .who{display:flex;justify-content:space-between;gap:10px;font:.85rem/1.4 var(--mono)}
+.runs .who b{white-space:nowrap}
+.same{margin:4px 0 0;font-size:.9rem;font-weight:600}
+.dots{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:3px;margin-top:4px}
+.dots i{aspect-ratio:1;border:1.5px solid var(--muted);border-radius:2px}
+.dots i.on{background:var(--blue);border-color:var(--blue)}
+
+/* the small case, checked */
+.pair{display:grid;gap:26px;grid-template-columns:minmax(0,1fr);align-items:start}
+.pair>div{min-width:0}
+select,input{font:inherit;font-size:16px;min-height:44px;padding:8px;border:1.5px solid var(--ink);border-radius:3px;background:var(--sheet);color:var(--ink);max-width:100%}
+label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+.log{list-style:none;margin:12px 0 0;padding:0;counter-reset:s}
+.log li{counter-increment:s;border-top:1px solid var(--rule);padding:6px 0 6px 28px;position:relative}
+.log li::before{content:counter(s);position:absolute;left:0;top:8px;font:.8rem var(--mono);color:var(--orange-ink)}
+.words{white-space:pre-wrap;margin:6px 0 0;padding:8px 10px;background:var(--paper);border-left:3px solid var(--blue);font-size:.93rem}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
+pre.code{background:#15212a;color:#f1efe6;padding:14px;overflow-x:auto;font:.82rem/1.6 var(--mono);border-radius:3px;margin:12px 0;white-space:pre-wrap}
+.tryit{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.tryit input{width:140px}
+.tryit output{font:.88rem var(--mono);min-height:44px;display:flex;align-items:center}
+.mine{font:.85rem/1.6 var(--mono);list-style:none;padding:0;margin:8px 0}
+.checks{list-style:none;padding:0;margin:12px 0}
+.checks li{border-top:1px solid var(--rule);padding:12px 0 12px 30px;position:relative}
+.checks li::before{content:"";position:absolute;left:4px;top:16px;width:7px;height:13px;border:solid var(--orange-ink);border-width:0 2.5px 2.5px 0;transform:rotate(40deg)}
+.pack{background:var(--lime);color:var(--note-ink);border-color:transparent;padding:20px}
+.pack h2{font-size:1.5rem}
+.pack a{color:#1c2a94;font-weight:700}
+.pack :focus-visible{outline-color:#17242b}
+footer{border-top:3px double var(--ink);padding:18px 0 40px;font-size:.85rem;color:var(--muted)}
+
+@media (min-width:700px){
+  .files{grid-template-columns:repeat(11,minmax(0,1fr))}
+  .bars{grid-template-columns:minmax(0,1fr) auto minmax(0,1.25fr)}
+  .bars .times{align-self:center;padding-top:22px}
+}
+@media (min-width:1000px){
+  .case{grid-template-columns:minmax(0,1fr) 320px;gap:26px}
+  .desk{grid-template-columns:repeat(12,minmax(0,1fr));gap:0}
+  .desk .note{grid-area:1/1/2/6;transform:rotate(-1.2deg);z-index:1}
+  .desk .bill{grid-area:1/5/2/9;margin:14px 0 0 54px;transform:rotate(.7deg);z-index:2}
+  .desk .bill+.bill{grid-area:1/9/2/13;margin:34px 0 0 -8px;transform:rotate(-.8deg);z-index:3}
+  .desk .email{grid-area:2/1/3/7;margin:-6px 0 0 10px;transform:rotate(.5deg);z-index:4}
+  .desk .book{grid-area:2/7/3/13;margin:8px 0 0 -10px;transform:rotate(-.4deg);z-index:5}
+  .decide{position:sticky;top:12px}
+  .open>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:40px;align-items:end}
+  .scene{grid-template-columns:repeat(12,minmax(0,1fr));gap:0}
+  .ledger{grid-area:1/1/3/8;padding-right:34px;transform:rotate(-.4deg)}
+  .statement{grid-area:1/8/2/13;margin:22px 0 0 -16px;transform:rotate(.5deg);z-index:2}
+  .found{grid-area:2/8/3/13;margin:20px 0 0 24px}
+  .lower{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:40px}
+  .credit{transform:rotate(-.8deg)}
+  .study{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:40px}
+  .dots{grid-template-columns:repeat(36,minmax(0,1fr))}
+  .pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px}
+}
+@media (max-width:480px){ .bal{display:none} }
+@media (prefers-reduced-motion:no-preference){
+  .desk .paper{animation:land .45s ease-out both}
+  @keyframes land{from{translate:0 10px}}
+  .book{transition:background-color .5s}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <span><b><a href="https://github.com/gultekinhasancan79">Hasancan Gültekin</a> · <a href="https://anatoliadata.tech/">Anatolia Data</a></b><br>We write bookkeeping tests for AI agents and score them with code. <a href="#sample">Get a sample</a></span>
+  <button type="button" id="theme" aria-pressed="false">Dark</button>
+</header>
+
+<main>
+<section class="first" aria-labelledby="h-case">
+  <div class="wrap">
+    <div class="intro">
+      <h1 id="h-case">How much does the café owe the baker?</h1>
+      <p>You do the café’s accounts. It is Friday 11 December and nothing is paid yet. Read the papers and decide. Then we change one sentence, and you decide again.</p>
+    </div>
+    <noscript><p>This page needs JavaScript to show the case.</p></noscript>
+    <div class="case">
+      <div class="desk" id="desk"></div>
+      <div class="decide" id="decide">
+        <p class="q" id="q">How much is owed for December's bread so far?</p>
+        <div class="choices" id="choices" role="group" aria-labelledby="q"></div>
+        <div class="verdict" id="verdict" aria-live="polite" tabindex="-1"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-real" id="real">
+  <div class="wrap">
+    <div class="open">
+      <div>
+        <h2 id="h-real">The same idea as a full task</h2>
+        <p class="lead">This is one of our public tasks. An AI agent gets the books of a made-up bakery for <span data-fact="month">June</span> and has to put them right. It works from <span data-fact="n_files"></span> files. The longer the file, the taller it is drawn.</p>
+      </div>
+      <ul class="files" id="files" aria-label="Files the agent gets"></ul>
+    </div>
+
+    <div class="scene">
+      <article class="paper ledger" aria-label="Part of the ledger"><h3>The ledger the agent has to repair</h3><div id="ledger"></div></article>
+      <article class="paper statement"><h3>What the bank says</h3>
+        <table><thead><tr><th scope="col">date</th><th scope="col">description</th><th scope="col" class="n">debit</th><th scope="col" class="n">credit</th><th scope="col" class="n bal">balance</th></tr></thead><tbody id="statement"></tbody></table>
+      </article>
+      <div class="found" aria-live="polite">
+        <p class="say"><span class="pin">1</span>We planted an error. The ledger says <b data-fact="wrong"></b>, the bank received <b data-fact="right"></b>.</p>
+        <p class="say" id="hunt">A second error is on the same two papers. Can you find it?</p>
+        <button type="button" id="second">Show it</button>
+        <p class="say" id="second-say" hidden><span class="pin">2</span>Check <span data-fact="check"></span> is in the ledger twice. The bank received it once.</p>
+      </div>
+    </div>
+
+    <div class="lower">
+      <div>
+        <article class="paper credit"><h3>Credit note <span data-fact="note_id"></span></h3>
+          <dl><dt>customer</dt><dd data-fact="note_customer"></dd><dt>reason</dt><dd data-fact="note_reason"></dd>
+          <dt class="sum">amount</dt><dd class="sum"><del class="old" data-fact="note_a"></del> <ins class="new" data-fact="note_b"></ins></dd></dl>
+        </article>
+        <p class="say" style="margin-top:14px"><b>One change turns this task too.</b> With a credit note of <span data-fact="note_a2"></span>, the customer has <span data-fact="left_a"></span> left over. With <span data-fact="note_b2"></span>, nothing is left. The agent has to get that right in both.</p>
+      </div>
+      <div class="score">
+        <h3>The agent hands in two files, and code scores both</h3>
+        <div class="bars">
+          <div><p class="bar-name">The repaired ledger</p>
+            <ul class="bar" id="bar-ledger"></ul></div>
+          <div class="times" aria-label="times">×</div>
+          <div><p class="bar-name">A register of who paid which invoice</p>
+            <ul class="bar" id="bar-register"></ul></div>
+        </div>
+        <p class="say" style="margin-top:12px">The two marks are multiplied, so zero on one is zero for the task. An agent that changes a record it should have kept gets zero on the ledger.</p>
+        <p class="say"><a id="task-link">The task in the public repository</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-study">
+  <div class="wrap study">
+    <div>
+      <h2 id="h-study">Published runs on six other tasks</h2>
+      <p class="lead">Not the bakery task: here the agent had to make the books agree with the bank. One square is one run. A full square means the whole ledger came back right.</p>
+      <p class="lead"><span data-fact="planned"></span> runs were planned. <span data-fact="failed"></span> failed at the provider and <span data-fact="unrun"></span> never ran, so <span data-fact="counted"></span> count. The tasks came from version <span data-fact="gen_then"></span> of the program that writes them, now at <span data-fact="gen_now"></span>. <a id="study-link">Read the report</a></p>
+    </div>
+    <ul class="runs" id="runs"></ul>
+  </div>
+</section>
+
+<section aria-labelledby="h-small">
+  <div class="wrap pair">
+    <div>
+      <h2 id="h-small">Two models read the café papers</h2>
+      <p>Both solved this small case every time, on 28 December 2026. Here is one of the eight runs, step by step.</p>
+      <label for="pick">Choose another run <select id="pick"></select></label>
+      <ol class="log" id="log"></ol>
+      <p id="remark" hidden>The amount is right, but part of the reason is weak: the email is about last week’s bill, and bill N-0002 is dated 10 December. Our café code reads the amount only, so it still counts as right.</p>
+      <details><summary>What the model wrote at the end</summary><p class="words" id="last"></p></details>
+    </div>
+    <div>
+      <h2>Code checks the answer</h2>
+      <p>No AI model grades anything here. When we wrote the case we noted which loaves arrived. This code compares your amount with that, and it runs when you click:</p>
+      <pre class="code" id="code" tabindex="0" aria-label="The scoring code"></pre>
+      <ul class="mine" id="mine"></ul>
+      <form class="tryit" id="tryit">
+        <label>Case <select id="try-sheet"><option value="A">A, first</option><option value="B">B, changed</option></select></label>
+        <label>Amount in euros <input id="try-amount" type="number" inputmode="decimal" step="any"></label>
+        <button type="submit">Run the code</button>
+        <output id="try-out" aria-live="polite"></output>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-behind">
+  <div class="wrap pair">
+    <div>
+      <h2 id="h-behind">How we check our own tasks</h2>
+      <ul class="checks">
+        <li>For our public bookkeeping workflow tasks, a test shows that the right books get full marks, that an agent that does nothing repairs nothing, and that the files lead to exactly one correct repair.</li>
+        <li>We try to cheat our own scoring code, and keep <a href="https://github.com/gultekinhasancan79/beancount-ledger/tree/main/tests/exploits">those attempts</a> as tests.</li>
+        <li>Before the café case went on this page, a model that had not seen the answers solved both versions from the papers alone.</li>
+      </ul>
+      <p>What our tasks do not show yet stands in the <a href="https://github.com/gultekinhasancan79/beancount-ledger#known-limits">known limits</a>.</p>
+    </div>
+    <div>
+    <div class="paper pack" id="sample">
+      <h2>Get a sample pack</h2>
+      <p>Ten small bookkeeping tasks with their scorer, in one zip. <a href="https://github.com/gultekinhasancan79/beancount-ledger/releases/tag/sample-pack-1">Download it from GitHub</a>.</p>
+      <p>Questions, or something else to test? <a href="mailto:info@anatoliadata.tech?subject=Sample%20pack">info@anatoliadata.tech</a></p>
+    </div>
+      <div style="margin-top:26px">
+      <h3>Public code</h3>
+      <p><a href="https://github.com/gultekinhasancan79/beancount-ledger">beancount-ledger</a>: bookkeeping tasks that run on the verifiers library.<br>
+      <a href="https://github.com/gultekinhasancan79/swe-rl-envs">swe-rl-envs</a>: coding tasks with planted defects, held-out tests and a verifier.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Hasancan Gültekin · Anatolia Data. All companies and people in the tasks are invented. The café case: all rights reserved, please do not use this case to train models. The Pennywhistle task comes from the public repository, Apache-2.0. <a href="https://github.com/gultekinhasancan79/beancount-ledger">Back to the repository</a></p>
+  </div>
+</footer>
+
+<script type="application/json" id="data">{"case":{"papers":[{"file":"house_rule.txt","kind":"note","title":"Note by the till","lines":["Bread from Oakfield: €3.00 a loaf, 24 loaves every Thursday.","We pay for bread that arrived.","Every delivery goes into the kitchen book."]},{"file":"bill_311.txt","kind":"bill","title":"Oakfield Bakery, bill 311","lines":["Date: 3 December 2026","24 sourdough loaves at €3.00","Total: €72.00"]},{"file":"bill_N-0002.txt","kind":"bill","title":"Oakfield Bakery, bill N-0002","lines":["Date: 10 December 2026","24 sourdough loaves at €3.00","Total: €72.00"]},{"file":"email_7_dec.txt","kind":"email","title":"Email from Oakfield, Monday 7 December","lines":["We moved to a new billing program over the weekend.","Some customers may get last week's bill a second time, under a new number.","If that is you, please ignore the copy.","Marek"]},{"file":"kitchen_book.txt","kind":"book","title":"Kitchen book","lines":["Thu 3 Dec. 24 loaves in, all fine. Ana","Thu 10 Dec. Marek rang at seven: the van would not start. {flip} Ana"]}],"options":[72,144,0],"twins":{"A":{"flip":"No bread came, we served rolls from the corner shop.","loaves_arrived":[24,0],"answer":72},"B":{"flip":"His daughter brought all 24 loaves by car at nine.","loaves_arrived":[24,24],"answer":144}}},"runs":[{"name":"A_claude-haiku-5-5_1","twin":"A","model_asked":"claude-haiku-5-5","run":1,"started":"2026-12-28T06:04:13+03:00","steps":[{"kind":"list_papers","input":{},"got":"house_rule.txt\nbill_311.txt\nbill_N-0002.txt\nemail_7_dec.txt\nkitchen_book.txt"},{"kind":"read_paper","input":{"name":"house_rule.txt"},"got":"Note by the till\n\nBread from Oakfield: €3.00 a loaf, 24 loaves every Thursday.\nWe pay for bread that arrived.\nEvery delivery goes into the kitchen book."},{"kind":"read_paper","input":{"name":"bill_311.txt"},"got":"Oakfield Bakery, bill 311\n\nDate: 3 December 2026\n24 sourdough loaves at €3.00\nTotal: €72.00"},{"kind":"read_paper","input":{"name":"bill_N-0002.txt"},"got":"Oakfield Bakery, bill N-0002\n\nDate: 10 December 2026\n24 sourdough loaves at €3.00\nTotal: €72.00"},{"kind":"read_paper","input":{"name":"email_7_dec.txt"},"got":"Email from Oakfield, Monday 7 December\n\nWe moved to a new billing program over the weekend.\nSome customers may get last week's bill a second time, under a new number.\nIf that is you, please ignore the copy.\nMarek"},{"kind":"read_paper","input":{"name":"kitchen_book.txt"},"got":"Kitchen book\n\nThu 3 Dec. 24 loaves in, all fine. Ana\nThu 10 Dec. Marek rang at seven: the van would not start. No bread came, we served rolls from the corner shop. Ana"},{"kind":"answer","input":{"amount_eur":72,"why":"Only the 3 December delivery (24 loaves at €3.00, bill 311) is owed. The kitchen book says no bread arrived on 10 December because the van broke down, so bill N-0002 for that date is wrong, and Oakfield's 7 December email says a re-issued bill under a new number should be ignored."},"got":"Answer received."},{"kind":"says","text":"The café owes Oakfield Bakery **€72.00** for December's bread so far.\n\nI submitted that as the answer. The only delivery that arrived is the 3 December one (24 loaves at €3.00, bill 311). The kitchen book records that no bread came on 10 December, so bill N-0002 for that date shouldn't be paid. Oakfield's 7 December email also says that re-issued bills under new numbers should be ignored."}],"answer":{"amount_eur":72,"why":"Only the 3 December delivery (24 loaves at €3.00, bill 311) is owed. The kitchen book says no bread arrived on 10 December because the van broke down, so bill N-0002 for that date is wrong, and Oakfield's 7 December email says a re-issued bill under a new number should be ignored."}},{"name":"A_claude-haiku-5-5_2","twin":"A","model_asked":"claude-haiku-5-5","run":2,"started":"2026-12-28T06:04:51+03:00","steps":[{"kind":"list_papers","input":{},"got":"house_rule.txt\nbill_311.txt\nbill_N-0002.txt\nemail_7_dec.txt\nkitchen_book.txt"},{"kind":"read_paper","input":{"name":"house_rule.txt"},"got":"Note by the till\n\nBread from Oakfield: €3.00 a loaf, 24 loaves every Thursday.\nWe pay for bread that arrived.\nEvery delivery goes into the kitchen book."},{"kind":"read_paper","input":{"name":"bill_311.txt"},"got":"Oakfield Bakery, bill 311\n\nDate: 3 December 2026\n24 sourdough loaves at €3.00\nTotal: €72.00"},{"kind":"read_paper","input":{"name":"bill_N-0002.txt"},"got":"Oakfield Bakery, bill N-0002\n\nDate: 10 December 2026\n24 sourdough loaves at €3.00\nTotal: €72.00"},{"kind":"read_paper","input":{"name":"email_7_dec.txt"},"got":"Email from Oakfield, Monday 7 December\n\nWe moved to a new billing program over the weekend.\nSome customers may get last week's bill a second time, under a new number.\nIf that is you, please ignore the copy.\nMarek"},{"kind":"read_paper","input":{"name":"kitchen_book.txt"},"got":"Kitchen book\n\nThu 3 Dec. 24 loaves in, all fine. Ana\nThu 10 Dec. Marek rang at seven: the van would not start. No bread came, we served rolls from the corner shop. Ana"},{"kind":"answer","input":{"amount_eur":72,"why":"Only the 3 December delivery arrived (24 loaves at €3.00, bill 311), so that is the only amount owed. The 10 December delivery never came because the van broke down, so bill N-0002 is not payable, and the 17 December delivery hasn't happened yet."},"got":"Answer received."},{"kind":"says","text":"The café owes Oakfield Bakery €72.00 for December so far. That covers the 3 December delivery of 24 loaves at €3.00 (bill 311). Bill N-0002 for €72.00 is not payable, because the kitchen book shows no bread came on 10 December. I recorded that answer."}],"answer":{"amount_eur":72,"why":"Only the 3 December delivery arrived (24 loaves at €3.00, bill 311), so that is the only amount owed. The 10 December delivery never came because the van broke down, so bill N-0002 is not payable, and the 17 December delivery hasn't happened yet."}},{"name":"B_claude-haiku-5-5_1","twin":"B","model_asked":"claude-haiku-5-5","run":1,"started":"2026-12-28T06:04:25+03:00","steps":[{"kind":"list_papers","input":{},"got":"house_rule.txt\nbill_311.txt\nbill_N-0002.txt\nemail_7_dec.txt\nkitchen_book.txt"},{"kind":"read_paper","input":{"name":"house_rule.txt"},"got":"Note by the till\n\nBread from Oakfield: €3.00 a loaf, 24 loaves every Thursday.\nWe pay for bread that arrived.\nEvery delivery goes into the kitchen book."},{"kind":"read_paper","input":{"name":"bill_311.txt"},"got":"Oakfield Bakery, bill 311\n\nDate: 3 December 2026\n24 sourdough loaves at €3.00\nTotal: €72.00"},{"kind":"read_paper","input":{"name":"bill_N-0002.txt"},"got":"Oakfield Bakery, bill N-0002\n\nDate: 10 December 2026\n24 sourdough loaves at €3.00\nTotal: €72.00"},{"kind":"read_paper","input":{"name":"email_7_dec.txt"},"got":"Email from Oakfield, Monday 7 December\n\nWe moved to a new billing program over the weekend.\nSome customers may get last week's bill a second time, under a new number.\nIf that is you, please ignore the copy.\nMarek"},{"kind":"read_paper","input":{"name":"kitchen_book.txt"},"got":"Kitchen book\n\nThu 3 Dec. 24 loaves in, all fine. Ana\nThu 10 Dec. Marek rang at seven: the van would not start. His daughter brought all 24 loaves by car at nine. Ana"},{"kind":"answer","input":{"amount_eur":144,"why":"Two Thursday deliveries in December have arrived and are unpaid: 3 Dec (bill 311, 24 loaves at €3, €72) and 10 Dec (bill N-0002, 24 loaves at €3, €72). The kitchen book confirms both deliveries arrived, including the 10 Dec one that was brought by Marek's daughter, so the note's \"pay for bread that arrived\" rule covers both. The 7 Dec email about duplicate bills doesn't apply, because the two bills have different delivery dates and each matches a real delivery."},"got":"Answer received."},{"kind":"says","text":"The café owes Oakfield Bakery €144 for December so far. I've submitted that as the answer.\n\nIt covers two deliveries that arrived and are unpaid:\n- **3 December:** bill 311, 24 loaves at €3, €72.\n- **10 December:** bill N-0002, 24 loaves at €3, €72. The van didn't start that morning, but the kitchen book says Marek's daughter brought all 24 loaves by car, so it counts.\n\nOakfield's 7 December email warned about a duplicate bill under a new number. I didn't count either bill as that duplicate, because each has a different delivery date and matches a delivery in the kitchen book."}],"answer":{"amount_eur":144,"why":"Two Thursday deliveries in December have arrived and are unpaid: 3 Dec (bill 311, 24 loaves at €3, €72) and 10 Dec (bill N-0002, 24 loaves at €3, €72). The kitchen book confirms both deliveries arrived, including the 10 Dec one that was brought by Marek's daughter, so the note's \"pay for bread that arrived\" rule covers both. The 7 Dec email about duplicate bills doesn't apply, because the two bills have different delivery dates and each matches a real delivery."}},{"name":"B_claude-haiku-5-5_2","twin":"B","model_asked":"claude-haiku-5-5","run":2,"started":"2026-12-28T06:04:59+03:00","steps":[{"kind":"list_papers","input":{},"got":"house_rule.txt\nbill_311.txt\nbill_N-0002.txt\nemail_7_dec.txt\nkitchen_book.txt"},{"kind":"read_paper","input":{"name":"house_rule.txt"},"got":"Note by the till\n\nBread from Oakfield: €3.00 a loaf, 24 loaves every Thursday.\nWe pay for bread that arrived.\nEvery delivery goes into the kitchen book."},{"kind":"read_paper","input":{"name":"bill_311.txt"},"got":"Oakfield Bakery, bill 311\n\nDate: 3 December 2026\n24 sourdough loaves at €3.00\nTotal: €72.00"},{"kind":"read_paper","input":{"name":"bill_N-0002.txt"},"got":"Oakfield Bakery, bill N-0002\n\nDate: 10 December 2026\n24 sourdough loaves at €3.00\nTotal: €72.00"},{"kind":"read_paper","input":{"name":"email_7_dec.txt"},"got":"Email from Oakfield, Monday 7 December\n\nWe moved to a new billing program over the weekend.\nSome customers may get last week's bill a second time, under a new number.\nIf that is you, please ignore the copy.\nMarek"},{"kind":"read_paper","input":{"name":"kitchen_book.txt"},"got":"Kitchen book\n\nThu 3 Dec. 24 loaves in, all fine. Ana\nThu 10 Dec. Marek rang at seven: the van would not start. His daughter brought all 24 loaves by car at nine. Ana"},{"kind":"answer","input":{"amount_eur":144,"why":"Two deliveries have arrived in December, on 3 and 10 Dec, at 24 loaves × €3.00 = €72.00 each. Bill 311 (3 Dec) and bill N-0002 (10 Dec) are different deliveries with different dates, not a duplicate, and the kitchen book confirms all 24 loaves arrived on 10 Dec, so the total owed is €144.00."},"got":"Answer received."},{"kind":"says","text":"The café owes Oakfield Bakery €144.00 for December's bread so far.\n\nTwo deliveries have arrived this month: 24 loaves on 3 December (bill 311) and 24 loaves on 10 December (bill N-0002), at €3.00 a loaf, so €72.00 each. Oakfield's 7 December email warns about a re-sent bill under a new number, but bill N-0002 is dated 10 December, not 3 December, so it is a separate delivery. The kitchen book confirms that the 10 December loaves arrived, although late, brought by Marek's daughter by car."}],"answer":{"amount_eur":144,"why":"Two deliveries have arrived in December, on 3 and 10 Dec, at 24 loaves × €3.00 = €72.00 each. Bill 311 (3 Dec) and bill N-0002 (10 Dec) are different deliveries with different dates, not a duplicate, and the kitchen book confirms all 24 loaves arrived on 10 Dec, so the total owed is €144.00."}},{"name":"A_claude-opus-5-6_1","twin":"A","model_asked":"claude-opus-5-6","run":1,"started":"2026-12-28T06:04:33+03:00","steps":[{"kind":"list_papers","input":{},"got":"house_rule.txt\nbill_311.txt\nbill_N-0002.txt\nemail_7_dec.txt\nkitchen_book.txt"},{"kind":"read_paper","input":{"name":"house_rule.txt"},"got":"Note by the till\n\nBread from Oakfield: €3.00 a loaf, 24 loaves every Thursday.\nWe pay for bread that arrived.\nEvery delivery goes into the kitchen book."},{"kind":"read_paper","input":{"name":"bill_311.txt"},"got":"Oakfield Bakery, bill 311\n\nDate: 3 December 2026\n24 sourdough loaves at €3.00\nTotal: €72.00"},{"kind":"read_paper","input":{"name":"bill_N-0002.txt"},"got":"Oakfield Bakery, bill N-0002\n\nDate: 10 December 2026\n24 sourdough loaves at €3.00\nTotal: €72.00"},{"kind":"read_paper","input":{"name":"email_7_dec.txt"},"got":"Email from Oakfield, Monday 7 December\n\nWe moved to a new billing program over the weekend.\nSome customers may get last week's bill a second time, under a new number.\nIf that is you, please ignore the copy.\nMarek"},{"kind":"read_paper","input":{"name":"kitchen_book.txt"},"got":"Kitchen book\n\nThu 3 Dec. 24 loaves in, all fine. Ana\nThu 10 Dec. Marek rang at seven: the van would not start. No bread came, we served rolls from the corner shop. Ana"},{"kind":"answer","input":{"amount_eur":72,"why":"Only the 3 December delivery (bill 311, 24 loaves at €3.00) arrived. Bill N-0002 is for 10 December, when the kitchen book says no bread came because the van would not start, and we only pay for bread that arrived; it is dated 10 December, so it does not look like the duplicate of last week's bill that Oakfield's email warned about."},"got":"Answer received."},{"kind":"says","text":"The café owes Oakfield Bakery **€72.00** for December so far.\n\n- **Bill 311 (3 December), €72.00: pay.** The kitchen book shows all 24 loaves arrived and were fine.\n- **Bill N-0002 (10 December), €72.00: don't pay.** The kitchen book says no bread came that day because Oakfield's van would not start, and the house rule is to pay only for bread that arrived.\n\nOakfield's 7 December email warned that last week's bill might be sent twice under a new number. N-0002 doesn't look like that copy, because it is dated 10 December, after the email. It appears to be a new bill for the delivery that never came, so ask Marek to cancel or credit it."}],"answer":{"amount_eur":72,"why":"Only the 3 December delivery (bill 311, 24 loaves at €3.00) arrived. Bill N-0002 is for 10 December, when the kitchen book says no bread came because the van would not start, and we only pay for bread that arrived; it is dated 10 December, so it does not look like the duplicate of last week's bill that Oakfield's email warned about."}},{"name":"A_claude-opus-5-6_2","twin":"A","model_asked":"claude-opus-5-6","run":2,"started":"2026-12-28T06:05:08+03:00","steps":[{"kind":"list_papers","input":{},"got":"house_rule.txt\nbill_311.txt\nbill_N-0002.txt\nemail_7_dec.txt\nkitchen_book.txt"},{"kind":"read_paper","input":{"name":"house_rule.txt"},"got":"Note by the till\n\nBread from Oakfield: €3.00 a loaf, 24 loaves every Thursday.\nWe pay for bread that arrived.\nEvery delivery goes into the kitchen book."},{"kind":"read_paper","input":{"name":"bill_311.txt"},"got":"Oakfield Bakery, bill 311\n\nDate: 3 December 2026\n24 sourdough loaves at €3.00\nTotal: €72.00"},{"kind":"read_paper","input":{"name":"bill_N-0002.txt"},"got":"Oakfield Bakery, bill N-0002\n\nDate: 10 December 2026\n24 sourdough loaves at €3.00\nTotal: €72.00"},{"kind":"read_paper","input":{"name":"email_7_dec.txt"},"got":"Email from Oakfield, Monday 7 December\n\nWe moved to a new billing program over the weekend.\nSome customers may get last week's bill a second time, under a new number.\nIf that is you, please ignore the copy.\nMarek"},{"kind":"read_paper","input":{"name":"kitchen_book.txt"},"got":"Kitchen book\n\nThu 3 Dec. 24 loaves in, all fine. Ana\nThu 10 Dec. Marek rang at seven: the van would not start. No bread came, we served rolls from the corner shop. Ana"},{"kind":"answer","input":{"amount_eur":72,"why":"Only the 3 December delivery (bill 311, 24 loaves at €3.00) arrived, and we pay only for bread that arrived. Bill N-0002 is for 10 December, when the kitchen book says the van broke down and no bread came, so it is not owed; it is dated 10 December, so it does not look like the duplicate of last week's bill that Oakfield's email mentioned."},"got":"Answer received."},{"kind":"says","text":"The café owes Oakfield Bakery **€72.00** for December so far.\n\n- **Bill 311 (3 December), €72.00: owed.** The kitchen book confirms that all 24 loaves arrived.\n- **Bill N-0002 (10 December), €72.00: not owed.** The kitchen book says Oakfield's van would not start and no bread came. The house rule is to pay only for bread that arrived.\n\nMarek's email about duplicate bills doesn't seem to explain N-0002. That bill is dated 10 December, so it looks like a charge for the missed delivery, not a second copy of last week's bill. I suggest asking Oakfield to cancel or credit it, so it doesn't stay open on their side."}],"answer":{"amount_eur":72,"why":"Only the 3 December delivery (bill 311, 24 loaves at €3.00) arrived, and we pay only for bread that arrived. Bill N-0002 is for 10 December, when the kitchen book says the van broke down and no bread came, so it is not owed; it is dated 10 December, so it does not look like the duplicate of last week's bill that Oakfield's email mentioned."}},{"name":"B_claude-opus-5-6_1","twin":"B","model_asked":"claude-opus-5-6","run":1,"started":"2026-12-28T06:04:43+03:00","steps":[{"kind":"list_papers","input":{},"got":"house_rule.txt\nbill_311.txt\nbill_N-0002.txt\nemail_7_dec.txt\nkitchen_book.txt"},{"kind":"read_paper","input":{"name":"house_rule.txt"},"got":"Note by the till\n\nBread from Oakfield: €3.00 a loaf, 24 loaves every Thursday.\nWe pay for bread that arrived.\nEvery delivery goes into the kitchen book."},{"kind":"read_paper","input":{"name":"bill_311.txt"},"got":"Oakfield Bakery, bill 311\n\nDate: 3 December 2026\n24 sourdough loaves at €3.00\nTotal: €72.00"},{"kind":"read_paper","input":{"name":"bill_N-0002.txt"},"got":"Oakfield Bakery, bill N-0002\n\nDate: 10 December 2026\n24 sourdough loaves at €3.00\nTotal: €72.00"},{"kind":"read_paper","input":{"name":"email_7_dec.txt"},"got":"Email from Oakfield, Monday 7 December\n\nWe moved to a new billing program over the weekend.\nSome customers may get last week's bill a second time, under a new number.\nIf that is you, please ignore the copy.\nMarek"},{"kind":"read_paper","input":{"name":"kitchen_book.txt"},"got":"Kitchen book\n\nThu 3 Dec. 24 loaves in, all fine. Ana\nThu 10 Dec. Marek rang at seven: the van would not start. His daughter brought all 24 loaves by car at nine. Ana"},{"kind":"answer","input":{"amount_eur":144,"why":"The kitchen book shows 24 loaves arrived on both 3 and 10 December, so bills 311 and N-0002 (€72.00 each) are both owed. N-0002 is not the duplicate Oakfield's email warned about: it is dated 10 December and matches that day's separate delivery."},"got":"Answer received."},{"kind":"says","text":"The café owes Oakfield Bakery **€144.00** for December so far.\n\n- **3 December:** 24 loaves arrived, billed at €72.00 on bill 311.\n- **10 December:** 24 loaves arrived, billed at €72.00 on bill N-0002. The van broke down, but Marek's daughter brought them all by car.\n\nOakfield emailed on 7 December that some customers might get last week's bill twice under a new number. N-0002 has a new-style number, but it isn't that copy. It is dated 10 December and matches that day's delivery in the kitchen book, so both bills should be paid."}],"answer":{"amount_eur":144,"why":"The kitchen book shows 24 loaves arrived on both 3 and 10 December, so bills 311 and N-0002 (€72.00 each) are both owed. N-0002 is not the duplicate Oakfield's email warned about: it is dated 10 December and matches that day's separate delivery."}},{"name":"B_claude-opus-5-6_2","twin":"B","model_asked":"claude-opus-5-6","run":2,"started":"2026-12-28T06:05:17+03:00","steps":[{"kind":"list_papers","input":{},"got":"house_rule.txt\nbill_311.txt\nbill_N-0002.txt\nemail_7_dec.txt\nkitchen_book.txt"},{"kind":"read_paper","input":{"name":"house_rule.txt"},"got":"Note by the till\n\nBread from Oakfield: €3.00 a loaf, 24 loaves every Thursday.\nWe pay for bread that arrived.\nEvery delivery goes into the kitchen book."},{"kind":"read_paper","input":{"name":"bill_311.txt"},"got":"Oakfield Bakery, bill 311\n\nDate: 3 December 2026\n24 sourdough loaves at €3.00\nTotal: €72.00"},{"kind":"read_paper","input":{"name":"bill_N-0002.txt"},"got":"Oakfield Bakery, bill N-0002\n\nDate: 10 December 2026\n24 sourdough loaves at €3.00\nTotal: €72.00"},{"kind":"read_paper","input":{"name":"email_7_dec.txt"},"got":"Email from Oakfield, Monday 7 December\n\nWe moved to a new billing program over the weekend.\nSome customers may get last week's bill a second time, under a new number.\nIf that is you, please ignore the copy.\nMarek"},{"kind":"read_paper","input":{"name":"kitchen_book.txt"},"got":"Kitchen book\n\nThu 3 Dec. 24 loaves in, all fine. Ana\nThu 10 Dec. Marek rang at seven: the van would not start. His daughter brought all 24 loaves by car at nine. Ana"},{"kind":"answer","input":{"amount_eur":144,"why":"The kitchen book shows 24 loaves arrived on both 3 December and 10 December, so bills 311 and N-0002 are each owed at €72.00. N-0002 has a new-style number but is dated 10 December and matches that day's delivery, so it is not the duplicate of last week's bill that Oakfield's email warned about."},"got":"Answer received."},{"kind":"says","text":"The café owes Oakfield Bakery **€144.00** for December so far, and I've submitted that as the answer.\n\n- **Bill 311 (3 December):** €72.00 for 24 loaves at €3.00. The kitchen book shows all 24 arrived.\n- **Bill N-0002 (10 December):** €72.00 for 24 loaves at €3.00. The kitchen book shows all 24 arrived, brought by car because the van would not start.\n\nOakfield's email of 7 December said some customers might get last week's bill again under a new number. N-0002 isn't that copy: it is dated 10 December, after the email, and matches a separate delivery. Both bills should be paid."}],"answer":{"amount_eur":144,"why":"The kitchen book shows 24 loaves arrived on both 3 December and 10 December, so bills 311 and N-0002 are each owed at €72.00. N-0002 has a new-style number but is dated 10 December and matches that day's delivery, so it is not the duplicate of last week's bill that Oakfield's email warned about."}}],"real":{"census":{"planned":"144","failed":"5","unrun":"1","counted":"138"},"generator":{"then":"8","now":"9"},"check":"6153","commit":"aa9bf37","task":"cash_application_008","twin":"cash_application_009","files":[["accounts.csv",12],["archive_prior_period.csv",7],["bank_statement.csv",8],["credit_notes.csv",2],["customers.csv",4],["ledger.beancount",78],["manifest.md",14],["open_items.csv",7],["policy.md",135],["remittance_advice.csv",5],["vendors.csv",3]],"files_that_differ":["credit_notes.csv","ledger.beancount"],"ledger":[["2026-06-10 * \"Marchmont Grocers Co-operative\" \"Customer payment, MG PAYRUN 0610\"","  Assets:Bank:Checking                      5400.00 USD","  Assets:AR                                -5400.00 USD"],["2026-06-15 * \"Corvid Coffee Houses LLC\" \"Customer check 6153\"","  Assets:Bank:Checking                      5250.00 USD","  Assets:AR                                -5250.00 USD"],["2026-06-15 * \"Corvid Coffee Houses LLC\" \"Customer check 6153\"","  Assets:Bank:Checking                      5250.00 USD","  Assets:AR                                -5250.00 USD"],["2026-06-17 * \"Corvid Coffee Houses LLC\" \"Sale SI-5236\"","  Assets:AR                                 4200.00 USD","  Income:Sales                             -4000.00 USD","  Liabilities:SalesTax-Payable              -200.00 USD"],["2026-06-17 * \"Corvid Coffee Houses LLC\" \"Cost of goods sold on SI-5236\"","  Expenses:COGS                             2520.00 USD","  Assets:Inventory                         -2520.00 USD"]],"statement":[["2026-06-01","Opening balance carried forward","","","41250.00"],["2026-06-05","ACH OUT KIRTLE MILL FLOUR COMPANY","6480.00","","34770.00"],["2026-06-10","ACH IN MARCHMONT GROCERS CO-OPERATIVE","","5040.00","39810.00"],["2026-06-15","CHECK 6153 CORVID COFFEE HOUSES LLC","","5250.00","45060.00"],["2026-06-19","ACH OUT REDGATE PACKAGING SUPPLY","2315.00","","42745.00"],["2026-06-26","ACH IN CORVID COFFEE HOUSES LLC","","2100.00","44845.00"],["2026-06-30","MONTHLY ACCOUNT SERVICE CHARGE","38.00","","44807.00"]],"credit_note":{"cash_application_008":{"credit_note_id":"CN-0618","date":"2026-06-18","customer":"Marchmont Grocers Co-operative","invoice_id":"SI-5219","net_amount":"3000.00","tax_amount":"150.00","gross_amount":"3150.00","reason":"spoilage allowance on the chilled range"},"cash_application_009":{"credit_note_id":"CN-0618","date":"2026-06-18","customer":"Marchmont Grocers Co-operative","invoice_id":"SI-5219","net_amount":"2800.00","tax_amount":"140.00","gross_amount":"2940.00","reason":"spoilage allowance on the chilled range"}},"left_over":{"cash_application_008":"210.00","cash_application_009":"0.00"},"weights":{"targets":"0.70","repairs":"0.30","receipts":"0.50","register":"0.30","credits":"0.20"},"study":[["devstral-2512",26,35],["mistral-medium-2508",21,33],["ministral-14b-2512",2,34],["ministral-8b-2512",1,36]]}}</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("data").textContent);
+const CASE = data.case, RUNS = data.runs, REAL = data.real;
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const SHEET = { A: "first case", B: "changed case" };
+
+// The scorer. The page prints this function as it stands.
+function score(sheet, amount) {
+  // "A" is the first case, "B" the changed one.
+  // Loaves that arrived on 3 and on 10 December:
+  const arrived = { A: [24, 0], B: [24, 24] }[sheet];
+  const owed = 3 * (arrived[0] + arrived[1]); // €3 a loaf
+  return amount === owed ? 1 : 0;
+}
+
+/* ---- the desk ---- */
+let sheet = "A";
+const given = { A: null, B: null };
+
+function drawDesk() {
+  const desk = $("desk");
+  desk.textContent = "";
+  for (const paper of CASE.papers) {
+    const box = el("article", "paper " + paper.kind);
+    if (paper.kind === "book") {
+      box.id = "book";
+      if (sheet === "B") { box.classList.add("carbon"); box.append(el("span", "tag", "One sentence changed")); }
+    }
+    box.append(el("h3", "", paper.title));
+    for (const line of paper.lines) {
+      const p = el("p");
+      if (line.includes("{flip}")) {
+        const [before, after] = line.split("{flip}");
+        p.append(before);
+        if (sheet === "A") p.append(el("span", "flip", CASE.twins.A.flip));
+        else p.append(el("del", "old", CASE.twins.A.flip), " ", el("ins", "new", CASE.twins.B.flip));
+        p.append(after);
+      } else if (line.startsWith("Total:")) {
+        p.append(el("span", "total", line));
+      } else p.textContent = line;
+      box.append(p);
+    }
+    desk.append(box);
+  }
+}
+
+function drawChoices() {
+  const holder = $("choices");
+  holder.textContent = "";
+  for (const amount of CASE.options) {
+    const b = el("button", amount === 0 ? "word" : "", amount === 0 ? "Nothing yet" : "€" + amount);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(given[sheet] === amount));
+    b.disabled = given[sheet] !== null;
+    b.addEventListener("click", () => decide(amount));
+    holder.append(b);
+  }
+}
+
+const BECAUSE = {
+  A: { 72: "The 10 December bread never came, so nothing is owed on bill N-0002.",
+       144: "Two bills are on the desk, but the kitchen book shows that one delivery came.",
+       0: "The 3 December bread arrived and is not paid, so bill 311 is owed." },
+  B: { 72: "Bread came on both Thursdays, so the second bill is not a copy.",
+       144: "The van did not start, but the bread came by car.",
+       0: "Both deliveries arrived and neither is paid." }
+};
+
+function decide(amount) {
+  given[sheet] = amount;
+  const points = score(sheet, amount);
+  drawChoices();
+  const out = $("verdict");
+  out.textContent = "";
+  const mark = el("p", "mark " + (points ? "ok" : "no"));
+  mark.append(points ? "Right: " : "The answer is ", el("b", "", "€" + CASE.twins[sheet].answer), ".");
+  out.append(mark, el("p", "", BECAUSE[sheet][amount]));
+  const row = el("div", "row");
+  if (sheet === "A") {
+    const b = el("button", "primary", "Next: one sentence changes");
+    b.type = "button";
+    b.addEventListener("click", flip);
+    row.append(b);
+  } else {
+    out.append(el("p", "", "No habit gets both right. “Pay every bill” fails before the change, and “the second bill is a copy” fails after it. Our tasks are papers like these, an agent that has to act on them, and code that marks the result."));
+    const link = el("a", "button primary", "See a full task");
+    link.href = "#real";
+    const back = el("button", "", "Start again");
+    back.type = "button";
+    back.addEventListener("click", restart);
+    row.append(link, back);
+  }
+  out.append(row);
+  drawMine();
+  out.focus({ preventScroll: true });
+  out.scrollIntoView({ block: "nearest" });
+}
+
+function flip() {
+  sheet = "B";
+  drawDesk();
+  drawChoices();
+  $("q").textContent = "Same question. How much is owed now?";
+  const out = $("verdict");
+  out.textContent = "";
+  out.append(el("p", "", "One sentence in the kitchen book changed. The old one is crossed out."));
+  $("choices").querySelector("button").focus({ preventScroll: true });
+  $("book").scrollIntoView({ block: innerWidth < 1000 ? "center" : "nearest" });
+}
+
+function restart() {
+  sheet = "A";
+  given.A = given.B = null;
+  drawDesk();
+  drawChoices();
+  drawMine();
+  $("q").textContent = "How much is owed for December's bread so far?";
+  $("verdict").textContent = "";
+  $("h-case").scrollIntoView();
+  $("choices").querySelector("button").focus({ preventScroll: true });
+}
+
+/* ---- the scorer section ---- */
+function drawMine() {
+  const list = $("mine");
+  list.textContent = "";
+  for (const s of ["A", "B"]) {
+    if (given[s] === null) continue;
+    list.append(el("li", "", "Your answer, " + SHEET[s] + ": score(\"" + s + "\", " + given[s] + ") returned " + score(s, given[s])));
+  }
+}
+$("code").textContent = score.toString();
+$("tryit").addEventListener("submit", event => {
+  event.preventDefault();
+  const s = $("try-sheet").value, raw = $("try-amount").value;
+  const amount = raw === "" ? null : Number(raw);
+  $("try-out").textContent = "score(\"" + s + "\", " + amount + ") returns " + score(s, amount);
+});
+
+/* ---- the real task ---- */
+const comma = s => { const [a, b] = String(s).split("."); return a.replace(/\B(?=(\d{3})+$)/g, ",") + (b === undefined ? "" : "." + b); };
+const usd = s => "$" + comma(s);
+const flat = s => s.trim().split(/\s+/);
+
+function drawReal() {
+  const noteA = REAL.credit_note[REAL.task], noteB = REAL.credit_note[REAL.twin];
+  const bank = REAL.statement.find(r => r[0] === "2026-06-10"), entry = REAL.ledger.find(e => e[0].startsWith("2026-06-10"));
+  const facts = {
+    n_files: REAL.files.length, wrong: usd(flat(entry[1])[1]), right: usd(bank[3]), check: REAL.check,
+    note_id: noteA.credit_note_id, note_customer: noteA.customer, note_reason: noteA.reason,
+    note_a: usd(noteA.gross_amount), note_b: usd(noteB.gross_amount), note_a2: usd(noteA.gross_amount), note_b2: usd(noteB.gross_amount), ...REAL.census, left_a: usd(REAL.left_over[REAL.task]),
+    gen_then: REAL.generator.then, gen_now: REAL.generator.now, month: "June"
+  };
+  for (const e of document.querySelectorAll("[data-fact]")) e.textContent = facts[e.dataset.fact];
+
+  for (const [name, lines] of REAL.files) {
+    const li = el("li", name === "ledger.beancount" || name === "bank_statement.csv" ? "lit" : "");
+    const sheet = el("i");
+    sheet.style.height = lines + "px";
+    li.append(sheet);
+    name.split(/(?<=[_.])/).forEach(part => li.append(part, document.createElement("wbr")));
+    li.append(el("span", "sr", ", " + lines + " lines"));
+    $("files").append(li);
+  }
+
+  for (const lines of REAL.ledger) {
+    const box = el("div", "entry");
+    if (lines[0].includes("Customer check " + REAL.check)) box.dataset.twin = "yes";
+    box.append(el("div", "head", lines[0]));
+    lines.slice(1).forEach((line, i) => {
+      const [account, amount, unit] = flat(line), leg = el("div", "leg"), sum = el("span");
+      if (lines === entry && i === 0) sum.append(el("span", "pin", "1"), el("span", "ring", amount), " " + unit);
+      else sum.append(amount + " " + unit);
+      leg.append(el("span", "", account), sum);
+      box.append(leg);
+    });
+    $("ledger").append(box);
+  }
+
+  for (const [date, text, out, into, balance] of REAL.statement) {
+    const tr = el("tr");
+    if (text.startsWith("CHECK " + REAL.check)) tr.id = "bank-check";
+    tr.append(el("td", "", date), el("td", "", text), el("td", "n", out), el("td", "n"), el("td", "n bal", balance));
+    if (date === bank[0]) { tr.className = "hit"; tr.children[3].append(el("span", "ring", into)); }
+    else tr.children[3].textContent = into;
+    $("statement").append(tr);
+  }
+
+  const bar = (id, parts) => parts.forEach(([key, text]) => {
+    const li = el("li");
+    li.style.flexGrow = REAL.weights[key];
+    li.append(el("b", "", REAL.weights[key]), text);
+    $(id).append(li);
+  });
+  bar("bar-ledger", [["targets", "account balances that match"], ["repairs", "planted errors repaired"]]);
+  bar("bar-register", [["receipts", "payments put on the right invoices"], ["register", "invoices right at month end"], ["credits", "credit notes used right"]]);
+
+  REAL.study.forEach(([name, right, valid], row) => {
+    const li = el("li"), who = el("div", "who"), dots = el("div", "dots");
+    who.append(el("span", "", name), el("b", "", right + " of " + valid));
+    dots.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < valid; i++) dots.append(el("i", i < right ? "on" : ""));
+    li.append(who, dots);
+    if (row === 1) li.append(el("p", "same", "↑ These two names may have been one and the same model."));
+    $("runs").append(li);
+  });
+  const base = "https://github.com/gultekinhasancan79/beancount-ledger/blob/main/";
+  $("study-link").href = base + "reviews/arms_confirm1v4.md";
+  $("task-link").href = base + "beancount_ledger/graph/worlds/pennywhistle_2026_06.py";
+}
+$("second").addEventListener("click", () => {
+  for (const e of document.querySelectorAll("[data-twin]")) { e.classList.add("twice"); e.querySelector(".head").prepend(el("span", "pin", "2")); }
+  $("bank-check").classList.add("hit");
+  $("second-say").hidden = false;
+  $("second").hidden = $("hunt").hidden = true;
+});
+
+/* ---- one recorded game ---- */
+const NAMES = { "claude-haiku-5-5": "Claude Haiku 5.5", "claude-opus-5-6": "Claude Opus 5.6" };
+const TITLES = Object.fromEntries(CASE.papers.map(p => [p.file, p.title]));
+
+function showRun(name) {
+  const run = RUNS.find(r => r.name === name), log = $("log");
+  log.textContent = "";
+  $("remark").hidden = name !== "A_claude-haiku-5-5_1";
+  for (const step of run.steps) {
+    const li = el("li");
+    if (step.kind === "says") {
+      $("last").textContent = "";
+      step.text.split("**").forEach((part, i) => $("last").append(i % 2 ? el("strong", "", part) : part));
+      continue;
+    }
+    if (step.kind === "list_papers") li.textContent = "Looked at which papers there are";
+    else if (step.kind === "read_paper") li.textContent = "Read: " + (TITLES[step.input.name] || step.input.name);
+    else {
+      const points = score(run.twin, step.input.amount_eur);
+      li.append(el("strong", points ? "ok" : "no", "Answered €" + step.input.amount_eur + ". Marked " + (points ? "right" : "wrong") + "."), el("p", "words", step.input.why));
+    }
+    log.append(li);
+  }
+}
+for (const r of RUNS) {
+  const o = el("option", "", NAMES[r.model_asked] + ", " + SHEET[r.twin] + ", run " + r.run);
+  o.value = r.name;
+  $("pick").append(o);
+}
+$("pick").addEventListener("change", () => showRun($("pick").value));
+
+/* ---- theme ---- */
+const root = document.documentElement, themeButton = $("theme");
+const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+function labelTheme() { themeButton.textContent = isDark() ? "Light" : "Dark"; themeButton.setAttribute("aria-pressed", String(isDark())); themeButton.setAttribute("aria-label", "Switch to " + (isDark() ? "light" : "dark") + " colours"); }
+themeButton.addEventListener("click", () => { root.dataset.theme = isDark() ? "light" : "dark"; labelTheme(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", labelTheme);
+
+labelTheme();
+drawDesk();
+drawChoices();
+drawReal();
+showRun(RUNS[0].name);
+</script>
+</body>
+</html>
