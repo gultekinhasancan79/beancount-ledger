@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="727" viewBox="0 0 360 727" role="img" aria-labelledby="t d"><title id="t">How much does the café owe the baker?</title><desc id="d">A bookkeeping test for AI agents. One sentence changes, and the right answer changes with it. How much does the café owe the baker? Two bills of €72.00 are on the desk and the kitchen book says what arrived. First it says: No bread came, we served rolls from the corner shop. The café owes €72. One sentence changes: His daughter brought all 24 loaves by car at nine. Now it owes €144.</desc><style>
+.go{animation-duration:11s;animation-iteration-count:3;animation-fill-mode:both;animation-timing-function:ease-out}
+.fade1{animation-name:fade1}.fade2{animation-name:fade2}.fade3{animation-name:fade3}
+.cut1{stroke-dasharray:1;animation-name:cut1}.cut2{stroke-dasharray:1;animation-name:cut2}
+@keyframes fade1{0%,34%{opacity:0}40%,100%{opacity:1}}
+@keyframes fade2{0%,44%{opacity:0}52%,100%{opacity:1}}
+@keyframes fade3{0%,60%{opacity:0}67%,100%{opacity:1}}
+@keyframes cut1{0%,34%{stroke-dashoffset:1}43%,100%{stroke-dashoffset:0}}
+@keyframes cut2{0%,54%{stroke-dashoffset:1}59%,100%{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.go{animation:none}}
+</style>
+<rect x="0.5" y="0.5" width="359" height="726" rx="10" fill="#f5f4ef" stroke="#d1d9e0" stroke-width="1" />
+<text x="18" y="98" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#56636b" text-anchor="start" >A bookkeeping test for AI agents. One sentence</text>
+<text x="18" y="117" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#56636b" text-anchor="start" >changes, and the right answer changes with it.</text>
+<text x="18" y="42" font-family="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif" font-size="27" font-weight="700" fill="#17242b" text-anchor="start" >How much does the café</text>
+<text x="18" y="73" font-family="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif" font-size="27" font-weight="700" fill="#17242b" text-anchor="start" >owe the baker?</text>
+<g transform="rotate(-1.2 136.0 168)">
+<rect x="18" y="138" width="236" height="82" rx="0" fill="#e5fb92" />
+<text x="30" y="163" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="14.5" font-weight="600" fill="#17242b" text-anchor="start" >We pay for bread that arrived.</text>
+<text x="30" y="183" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="14.5" font-weight="400" fill="#17242b" text-anchor="start" >Every delivery goes into the</text>
+<text x="30" y="203" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="14.5" font-weight="400" fill="#17242b" text-anchor="start" >kitchen book.</text>
+</g>
+<g transform="rotate(0.8 96.0 275)">
+<rect x="18" y="230" width="156" height="92" rx="0" fill="#fffefa" stroke="#d8ddd8" stroke-width="1" />
+<line x1="18" y1="230" x2="174" y2="230" stroke="#d8ddd8" stroke-width="3" stroke-dasharray="6 4"/>
+<text x="30" y="254" font-family="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif" font-size="14.5" font-weight="600" fill="#17242b" text-anchor="start" >Bill 311</text>
+<text x="30" y="275" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="400" fill="#56636b" text-anchor="start" >3 December</text>
+<text x="30" y="300" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="17.5" font-weight="700" fill="#17242b" text-anchor="start" >€72.00</text>
+<line x1="30" y1="306" x2="95.0" y2="306" stroke="#17242b" stroke-width="1.2" />
+<line x1="30" y1="309" x2="95.0" y2="309" stroke="#17242b" stroke-width="1.2" />
+</g>
+<g transform="rotate(-1 263.0 279)">
+<rect x="184" y="234" width="158" height="92" rx="0" fill="#fffefa" stroke="#d8ddd8" stroke-width="1" />
+<line x1="184" y1="234" x2="342" y2="234" stroke="#d8ddd8" stroke-width="3" stroke-dasharray="6 4"/>
+<text x="196" y="258" font-family="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif" font-size="14.5" font-weight="600" fill="#17242b" text-anchor="start" >Bill N-0002</text>
+<text x="196" y="279" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="400" fill="#56636b" text-anchor="start" >10 December</text>
+<text x="196" y="304" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="17.5" font-weight="700" fill="#17242b" text-anchor="start" >€72.00</text>
+<line x1="196" y1="310" x2="261.0" y2="310" stroke="#17242b" stroke-width="1.2" />
+<line x1="196" y1="313" x2="261.0" y2="313" stroke="#17242b" stroke-width="1.2" />
+</g>
+<rect x="14" y="340" width="332" height="227" rx="0" fill="#fffefa" stroke="#d8ddd8" stroke-width="1" />
+<rect x="14" y="340" width="332" height="227" rx="0" fill="#e6eafd" stroke="#d8ddd8" stroke-width="1" class="go fade1"/>
+<line x1="34" y1="340" x2="34" y2="567" stroke="#f66b45" stroke-width="2" />
+<text x="46" y="366" font-family="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif" font-size="15.5" font-weight="700" fill="#17242b" text-anchor="start" >Kitchen book</text>
+<text x="334" y="365" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#2538b4" text-anchor="end" class="go fade1" >One sentence changes</text>
+<line x1="46" y1="401" x2="334" y2="401" stroke="#cfd8e4" stroke-width="1" />
+<line x1="46" y1="426" x2="334" y2="426" stroke="#cfd8e4" stroke-width="1" />
+<line x1="46" y1="451" x2="334" y2="451" stroke="#cfd8e4" stroke-width="1" />
+<line x1="46" y1="476" x2="334" y2="476" stroke="#cfd8e4" stroke-width="1" />
+<line x1="46" y1="501" x2="334" y2="501" stroke="#cfd8e4" stroke-width="1" />
+<line x1="46" y1="526" x2="334" y2="526" stroke="#cfd8e4" stroke-width="1" />
+<line x1="46" y1="551" x2="334" y2="551" stroke="#cfd8e4" stroke-width="1" />
+<text x="46" y="396" font-family="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif" font-size="15.5" font-weight="400" fill="#17242b" text-anchor="start" >Thu 3 Dec. 24 loaves in, all fine.</text>
+<text x="46" y="421" font-family="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif" font-size="15.5" font-weight="400" fill="#17242b" text-anchor="start" >Thu 10 Dec. Marek rang at seven: the</text>
+<text x="46" y="446" font-family="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif" font-size="15.5" font-weight="400" fill="#17242b" text-anchor="start" >van would not start.</text>
+<text x="46" y="471" font-family="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif" font-size="15.5" font-weight="400" fill="#17242b" text-anchor="start" >No bread came, we served rolls from</text>
+<line x1="45" y1="466.35" x2="305.6875" y2="466.35" stroke="#f66b45" stroke-width="2.4" class="go cut1" pathLength="1" />
+<text x="46" y="496" font-family="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif" font-size="15.5" font-weight="400" fill="#17242b" text-anchor="start" >the corner shop.</text>
+<line x1="45" y1="491.35" x2="165.8" y2="491.35" stroke="#f66b45" stroke-width="2.4" class="go cut1" pathLength="1" />
+<text x="46" y="521" font-family="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif" font-size="15.5" font-weight="700" fill="#2538b4" text-anchor="start" class="go fade2" >His daughter brought all 24 loaves by</text>
+<text x="46" y="546" font-family="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif" font-size="15.5" font-weight="700" fill="#2538b4" text-anchor="start" class="go fade2" >car at nine.</text>
+<text x="18" y="595" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="14.5" font-weight="400" fill="#56636b" text-anchor="start" >The café owes</text>
+<text x="18" y="635" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="38" font-weight="700" fill="#17242b" text-anchor="start" >€72</text>
+<line x1="14" y1="622.84" x2="90.39999999999999" y2="622.84" stroke="#f66b45" stroke-width="4" class="go cut2" pathLength="1" />
+<g class="go fade3">
+<text x="112.39999999999999" y="635" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="38" font-weight="700" fill="#2538b4" text-anchor="start" >€144</text>
+<line x1="112.39999999999999" y1="643" x2="203.6" y2="643" stroke="#2538b4" stroke-width="2" />
+<line x1="112.39999999999999" y1="647.5" x2="203.6" y2="647.5" stroke="#2538b4" stroke-width="2" />
+</g>
+<rect x="18" y="667" width="324" height="40" rx="4" fill="#17242b" />
+<path d="M38 680v14l12-7z" fill="#fffefa"/>
+<text x="60" y="692.5" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="15.5" font-weight="600" fill="#fffefa" text-anchor="start" >Play the case</text>
+</svg>
